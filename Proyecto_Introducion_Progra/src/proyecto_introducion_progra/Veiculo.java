@@ -102,7 +102,7 @@ public class Veiculo {
     public void calcularMontoTotal(double  tarifaEntreSemana, double  tarifaFinSemana, double  tarifaMensual){
       double subtotal = 0;
       
-        if (this.reserva.equals("Diara")) {
+        if (this.reserva.equals("Normal")|| this.reserva.equals("Diaria")) {
             if (this.dia.equals("Entre semana")) {
                 subtotal =tarifaEntreSemana * this.tiempo;
             }

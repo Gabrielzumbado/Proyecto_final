@@ -27,12 +27,17 @@ public class Piso {
         this.numeroPiso = numeroPiso;
         this.capacidaMaxima = capacidaMaxima;
         this.espaciosOcupados = espaciosOcupados;
-        this.espacios = espacios;
+        this.espacios =  new Veiculo[capacidaMaxima];
     }
 
-    Piso(int i, int espaciosPorPiso) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public Piso(int numeroPiso, int capacidaMaxima) {
+        this.numeroPiso = numeroPiso;
+        this.capacidaMaxima = capacidaMaxima;
+        this.espaciosOcupados = 0;
+        this.espacios = new Veiculo[capacidaMaxima];
     }
+
+   
     
     //getter y setters
 
@@ -99,5 +104,15 @@ public class Piso {
             return 0;
         }
         return (this.espaciosOcupados * 100.0) / this.capacidaMaxima;
-    }    
+    }  
+    //contardor de espacios
+    public int contarEspaciosReservados(){
+        int contador = 0;
+        for (int i = 0; i < this.espacios.length; i++) {
+            if(this.espacios[i] != null && !this.espacios[i].getReserva().equals("Normal")){
+                contador++;
+            } 
+        }
+       return contador; 
+    }
 }

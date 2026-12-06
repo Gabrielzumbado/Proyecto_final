@@ -16,6 +16,7 @@ public class Parqueo {
     private double tarifaEntreSemana;
     private double tarifaFinSeman;        
     private double tarifaMensula;
+    private String contrasena;
     
     //datsos
 
@@ -25,6 +26,8 @@ public class Parqueo {
         this.tarifaEntreSemana = 2500.0;
         this.tarifaFinSeman = 3500.0;
         this.tarifaMensula = 45000.0;
+        this.contrasena = "12345";
+
     }
     //parametros
 
@@ -34,6 +37,7 @@ public class Parqueo {
         this.tarifaEntreSemana = 2500.0;
         this.tarifaFinSeman = 3500.0;
         this.tarifaMensula = 45000.0;
+        this.contrasena = "12345";
         configurarEspacios(ubicacion, cantidadPisos, espaciosPorPisos);
     }
     // Getters y Setters
@@ -85,6 +89,17 @@ public class Parqueo {
     public void setTarifaMensula(double tarifaMensula) {
         this.tarifaMensula = tarifaMensula;
     }
+
+    public String getContrasena() {
+        return contrasena;
+    }
+
+    public void setContrasena(String contrasena) {
+        this.contrasena = contrasena;
+    }
+    public boolean validarContrasena(String claveIngresada){
+        return this.contrasena.equals(claveIngresada);
+    }
     //Ubicaciones 
     public void configurarEspacios(String ubicacion, int cantidadPisos, int espaciosPorPiso){
         this.ubicacion = ubicacion;
@@ -113,7 +128,7 @@ public class Parqueo {
     }
     //registro de veiculo
     public  Veiculo ingresoVeiculo(String placa, String formaPago, int tiempoEstimado){
-       Veiculo nuevo = new Veiculo(placa, formaPago, tiempoEstimado, "Diaria", "Entre semana", 0);
+       Veiculo nuevo = new Veiculo(placa, formaPago, tiempoEstimado, "Normal", "Entre semana", 0);
        nuevo.calcularMontoTotal(this.tarifaEntreSemana, this.tarifaFinSeman, this.tarifaMensula);
        int piso = asignarPrimerPiso(nuevo);
         if (piso != -1) {
@@ -134,13 +149,27 @@ public class Parqueo {
         double iva = subtotal * 0.13;
         double total = subtotal + iva;
         
-        Veiculo reserva = new Veiculo(placa, formaPago, dias, "Diaria", tipoDia, total);
+        Veiculo reserva = new Veiculo(placa, formaPago, dias, "Reservado (Diaria)", tipoDia, total);
         int piso = asignarPrimerPiso(reserva);
         if (piso != -1) {
             return reserva;
         }
         return null;
     }
+    //reserva mensual
+    public Veiculo registrarReservaMensual(String placa, String formaPago, int horasDia, String horario){
+        double subtotal = this.tarifaMensula;
+        double iva = subtotal * 0.13;
+        double total = subtotal + iva;
+        
+        Veiculo mensual = new Veiculo(placa, formaPago, horasDia,"Resrvado (Mensual)", horario, total);
+        int piso = asignarPrimerPiso(mensual);
+        if(piso != -1){
+            return mensual;
+        }
+        return null;
+    }
+    
     //registro 
     public String obtenerReporteOcupacion(){
         if (!estaConfigurado()) {
@@ -151,16 +180,22 @@ public class Parqueo {
         
         int totalCapacidad = 0;
         int totalOcupados = 0;
+        int totalReservados = 0;
         double ingresosTotales = 0;
         
         for (int i = 0; i < this.pisos.length; i++) {
             Piso p = this.pisos[i];
+            int reservadosPiso = p.contarEspaciosReservados();
+            int normalesPiso = p.getEspaciosOcupados() - reservadosPiso;
+            
             totalCapacidad += p.getCapacidaMaxima();
             totalOcupados += p.getEspaciosOcupados();
+            totalReservados += reservadosPiso;
             
             reporte += "Piso " + p.getNumeroPiso() + ": "
                     + p.getEspaciosOcupados() +  "/" + p.getCapacidaMaxima()
-                    + " ocupados (" + String.format("%.1f", p.calcularPorcentajeOcupado()) + "%) \n";
+                    + " ocupados (" + String.format("%.1f", p.calcularPorcentajeOcupado()) + "%) "
+                    + "[Normales: " + normalesPiso + "| Reservados: " + reservadosPiso + "]\n";
             
             Veiculo[] lista = p.getEspacios();
             for (int j = 0; j < lista.length; j++) {
@@ -175,7 +210,7 @@ public class Parqueo {
         double porcentajeGeneral = (totalOcupados * 100.0) / totalCapacidad;
         reporte += "\nOcupacion General: " + totalOcupados + "  de " + totalCapacidad
                 + " (" + String.format("%.1f", porcentajeGeneral) + "%)\n"
-                + "Ingresos proyectados ( con IVA): $" + ingresosTotales;
+                + "Ingresos proyectados (con IVA): $" + ingresosTotales;
         
         return reporte;
     }
