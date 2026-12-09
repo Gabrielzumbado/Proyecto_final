@@ -9,16 +9,15 @@ package proyecto_introducion_progra;
  * @author gabrielzumbadoortiz
  */
 public class Auditorio {
-    //Atributos
+    //atributos
     private String nombreAuditorio;
     private int capacidadMaxima;
     private int horaApertura;
     private int horaCierre;
     private EventoAuditorio[] eventos;
     private int cantidadEventos;
-    
-    //constructor
 
+    //constructor
     public Auditorio() {
         this.nombreAuditorio = "Auditorio Principal";
         this.capacidadMaxima = 100;
@@ -26,10 +25,10 @@ public class Auditorio {
         this.horaCierre = 15;
         this.eventos = new EventoAuditorio[50];
         this.cantidadEventos = 0;
-       
     }
 
-    public Auditorio(String nombreAuditorio, int capacidadMaxima, int horaApertura, int horaCierre, EventoAuditorio[] eventos, int cantidadEventos) {
+    //constructor parametros
+    public Auditorio(String nombreAuditorio, int capacidadMaxima) {
         this.nombreAuditorio = nombreAuditorio;
         this.capacidadMaxima = capacidadMaxima;
         this.horaApertura = 10;
@@ -37,8 +36,8 @@ public class Auditorio {
         this.eventos = new EventoAuditorio[50];
         this.cantidadEventos = 0;
     }
-    //getters y setters
 
+    //getters y setters
     public String getNombreAuditorio() {
         return nombreAuditorio;
     }
@@ -86,37 +85,46 @@ public class Auditorio {
     public void setCantidadEventos(int cantidadEventos) {
         this.cantidadEventos = cantidadEventos;
     }
-    // capacidad maxima 
-    public  void configuraAuditorio(String nombre,int nuevaCapacidad){
+
+    //configurar aforo
+    public void configuraAuditorio(String nombre, int nuevaCapacidad) {
         this.nombreAuditorio = nombre;
         this.capacidadMaxima = nuevaCapacidad;
     }
-    //personas 
-    public boolean validarAforo(int cantidadPersonas){
+
+    //validar aforo
+    public boolean validarAforo(int cantidadPersonas) {
         return cantidadPersonas > 0 && cantidadPersonas <= this.capacidadMaxima;
-    } 
-    //Horarios
-    public  boolean validarRangoHorario( int horaInicio, int horafin){
-        return horaInicio >= this.horaApertura && horafin <= this.horaCierre && horaInicio < horafin;   
     }
-    //evitar varias reservas al mismo tiempo 
-    public boolean  horarioDisponible(int horaInicio, int horafin){
+
+    //validar rango 10 a 15
+    public boolean validarRangoHorario(int horaInicio, int horafin) {
+        return horaInicio >= this.horaApertura && horafin <= this.horaCierre && horaInicio < horafin;
+    }
+
+    //evitar choques
+    public boolean horarioDisponible(String fecha, int horaInicio, int horafin) {
         if (!validarRangoHorario(horaInicio, horafin)) {
-            return false;   
+            return false;
         }
         for (int i = 0; i < this.eventos.length; i++) {
-            int inicioExistente = this.eventos[i].getHoraInicio();
-            int finExistente = this.eventos[i].getHoraFin();
-            if(horaInicio < finExistente && horafin > inicioExistente) {
-                return false;
-            }  
+            if (this.eventos[i] != null && this.eventos[i].getFecha().equalsIgnoreCase(fecha)) {
+                int inicioExistente = this.eventos[i].getHoraInicio();
+                int finExistente = this.eventos[i].getHoraFin();
+                if (horaInicio < finExistente && horafin > inicioExistente) {
+                    return false;
+                }
+            }
         }
         return true;
     }
-    
-    //Reservacion
-    public EventoAuditorio reEventoAuditorio(String nombreEvento, String responsable, String fecha, int horaInicio, int horafin, int cantidadPersonas){
+
+    //reservacion
+    public EventoAuditorio reEventoAuditorio(String nombreEvento, String responsable, String fecha, int horaInicio, int horafin, int cantidadPersonas) {
         if (!validarAforo(cantidadPersonas)) {
+            return null;
+        }
+        if (!horarioDisponible(fecha, horaInicio, horafin)) {
             return null;
         }
         for (int i = 0; i < this.eventos.length; i++) {
@@ -125,12 +133,13 @@ public class Auditorio {
                 this.eventos[i] = nuevo;
                 this.cantidadEventos++;
                 return nuevo;
-            }   
+            }
         }
         return null;
     }
-    //cancelar
-    public boolean cancelarEvento(int idEvento){
+
+    //cancelar evento
+    public boolean cancelarEvento(int idEvento) {
         for (int i = 0; i < this.eventos.length; i++) {
             if (this.eventos[i] != null && this.eventos[i].getIdEvento() == idEvento) {
                 this.eventos[i] = null;
@@ -140,27 +149,28 @@ public class Auditorio {
         }
         return false;
     }
-    //Agendados y cantidad 
-    public String obtenerReporteAuditorio(){
-        String reporte = "==== AGENDA DEL " + this.nombreAuditorio.toUpperCase() + "===\n"
-                + "Horario de atencion: 10:00 AM a 3:00 PM (10:00 - 3:00) \n"
-                +"Aforo Maximo Permitido: " + this.capacidadMaxima + "personas\n"
-                +"Total de Eventos Agendados: " + this.cantidadEventos + "\n\n";
+
+    //reporte auditorio
+    public String obtenerReporteAuditorio() {
+        String reporte = "=== AGENDA DEL " + this.nombreAuditorio.toUpperCase() + " ===\n"
+                + "Horario de atencion: 10:00 AM a 3:00 PM (10:00 - 15:00)\n"
+                + "Aforo Maximo Permitido: " + this.capacidadMaxima + " personas\n"
+                + "Total de Eventos Agendados: " + this.cantidadEventos + "\n\n";
         if (this.cantidadEventos == 0) {
-            return reporte + "no hay eventos programados actualmente. ";         
+            return reporte + "No hay eventos programados actualmente.";
         }
         for (int i = 0; i < this.eventos.length; i++) {
             if (this.eventos[i] != null) {
-            EventoAuditorio ev = this.eventos[i];
-            double porcentajeCupo = (ev.getCantidadPersonas()* 100.0 / this.capacidadMaxima);
-            
-            reporte +="ID[" + ev.getIdEvento() + "] - " + ev.getNombreEvento() +"\n"
-                    + " Responsable: " + ev.getResponsable() + "\n"
-                    + " Fecha y Hora: " + ev.getFecha() + "|" +ev.obtenerRangoHorario() + "\n"
-                    + " Asistentes: " + ev.getCantidadPersonas() + "/" + this.capacidadMaxima
-                    + " (" + String.format("%.1f", porcentajeCupo)+ "% del aforo)\n\n";    
+                EventoAuditorio ev = this.eventos[i];
+                double porcentajeCupo = (ev.getCantidadPersonas() * 100.0) / this.capacidadMaxima;
+
+                reporte += "ID[" + ev.getIdEvento() + "] - " + ev.getNombreEvento() + "\n"
+                        + " Responsable: " + ev.getResponsable() + "\n"
+                        + " Fecha y Hora: " + ev.getFecha() + " | " + ev.obtenerRangoHorario() + "\n"
+                        + " Asistentes: " + ev.getCantidadPersonas() + "/" + this.capacidadMaxima
+                        + " (" + String.format("%.1f", porcentajeCupo) + "% del aforo)\n\n";
             }
         }
         return reporte;
-    } 
+    }
 }

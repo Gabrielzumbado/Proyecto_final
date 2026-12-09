@@ -89,6 +89,17 @@ class VentanaMiProyecto extends JFrame {
         }
     }
 
+    //letra a fila
+    private int leerFila(String letra) {
+        String[] letras = {"A", "B", "C", "D", "E", "F"};
+        for (int i = 0; i < letras.length; i++) {
+            if (letras[i].equalsIgnoreCase(letra)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     //interfaz
     private void armarVentana() {
         setTitle("Proyecto - Parqueo, Auditorio, Salas y Recreacion");
@@ -137,63 +148,64 @@ class VentanaMiProyecto extends JFrame {
     //tab parqueo
     private JPanel tabParqueo() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton btnConfig = new JButton("Configurar (12345)");
-        JButton btnIngreso = new JButton("Ingreso Normal");
+        JButton btnCelda = new JButton("Ocupar Nivel (S1-S3)");
+        JButton btnLiberarCelda = new JButton("Liberar Nivel");
         JButton btnDiaria = new JButton("Reserva Diaria");
         JButton btnMensual = new JButton("Reserva Mensual");
-        JButton btnSalida = new JButton("Salida por Placa");
+        JButton btnConfig = new JButton("Configurar (12345)");
 
-        p.add(btnConfig);
-        p.add(btnIngreso);
+        p.add(btnCelda);
+        p.add(btnLiberarCelda);
         p.add(btnDiaria);
         p.add(btnMensual);
-        p.add(btnSalida);
+        p.add(btnConfig);
 
-        btnConfig.addActionListener(new ActionListener() {
+        btnCelda.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String clave = JOptionPane.showInputDialog("Contrasena:");
-                if (clave == null || !parqueo.validarContrasena(clave)) {
-                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Contrasena incorrecta.");
+                Empleado emp = empleadoActivo();
+                String nivStr = JOptionPane.showInputDialog("Nivel (1=S1, 2=S2, 3=S3):");
+                String filaStr = JOptionPane.showInputDialog("Fila (A-F):");
+                String colStr = JOptionPane.showInputDialog("Columna (1-5):");
+                String placa = JOptionPane.showInputDialog("Placa:");
+                String pago = JOptionPane.showInputDialog("Pago:");
+                String horasStr = JOptionPane.showInputDialog("Horas:");
+                String discStr = JOptionPane.showInputDialog("Discapacitado? (si/no):");
+                if (emp == null || nivStr == null || filaStr == null || colStr == null || placa == null || pago == null || horasStr == null) {
                     return;
                 }
-                String ubi = JOptionPane.showInputDialog("Ubicacion:");
-                String pisosStr = JOptionPane.showInputDialog("Cantidad de pisos:");
-                String espStr = JOptionPane.showInputDialog("Espacios por piso:");
-                if (ubi == null || pisosStr == null || espStr == null) {
-                    return;
-                }
-                int pisos = leerEntero(pisosStr);
-                int esp = leerEntero(espStr);
-                if (ubi.trim().equals("") || pisos <= 0 || esp <= 0) {
+                int nivelIdx = leerEntero(nivStr) - 1;
+                int fila = leerFila(filaStr.trim());
+                int col = leerEntero(colStr) - 1;
+                int horas = leerEntero(horasStr);
+                if (placa.trim().equals("") || pago.trim().equals("") || horas <= 0) {
                     JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Datos invalidos.");
                     return;
                 }
-                parqueo.configurarEspacios(ubi.trim(), pisos, esp);
+                boolean esDiscap = discStr != null && discStr.trim().equalsIgnoreCase("si");
+
+                Veiculo v = parqueo.ocuparEnNivel(nivelIdx, fila, col, placa.trim(), pago.trim(), horas, emp.isEsDirector(), esDiscap);
+                if (v == null) {
+                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "No disponible o reservado para D/E.");
+                }
                 mostrarResumen();
             }
         });
 
-        btnIngreso.addActionListener(new ActionListener() {
+        btnLiberarCelda.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (!parqueo.estaConfigurado()) {
-                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Configure el parqueo primero.");
+                String nivStr = JOptionPane.showInputDialog("Nivel (1=S1, 2=S2, 3=S3):");
+                String filaStr = JOptionPane.showInputDialog("Fila (A-F):");
+                String colStr = JOptionPane.showInputDialog("Columna (1-5):");
+                if (nivStr == null || filaStr == null || colStr == null) {
                     return;
                 }
-                String placa = JOptionPane.showInputDialog("Placa:");
-                String pago = JOptionPane.showInputDialog("Pago (Efectivo/Tarjeta/SINPE):");
-                String tiempoStr = JOptionPane.showInputDialog("Tiempo:");
-                if (placa == null || pago == null || tiempoStr == null) {
-                    return;
-                }
-                int tiempo = leerEntero(tiempoStr);
-                if (placa.trim().equals("") || pago.trim().equals("") || tiempo <= 0) {
-                    return;
-                }
-                Veiculo v = parqueo.ingresoVeiculo(placa.trim(), pago.trim(), tiempo);
-                if (v == null) {
-                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Parqueo lleno.");
+                int nivelIdx = leerEntero(nivStr) - 1;
+                int fila = leerFila(filaStr.trim());
+                int col = leerEntero(colStr) - 1;
+                if (!parqueo.liberarEnNivel(nivelIdx, fila, col)) {
+                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Celda libre o invalida.");
                 }
                 mostrarResumen();
             }
@@ -202,10 +214,6 @@ class VentanaMiProyecto extends JFrame {
         btnDiaria.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (!parqueo.estaConfigurado()) {
-                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Configure el parqueo primero.");
-                    return;
-                }
                 String placa = JOptionPane.showInputDialog("Placa:");
                 String pago = JOptionPane.showInputDialog("Pago:");
                 String diasStr = JOptionPane.showInputDialog("Dias:");
@@ -229,10 +237,6 @@ class VentanaMiProyecto extends JFrame {
         btnMensual.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (!parqueo.estaConfigurado()) {
-                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Configure el parqueo primero.");
-                    return;
-                }
                 String placa = JOptionPane.showInputDialog("Placa:");
                 String pago = JOptionPane.showInputDialog("Pago:");
                 String horasStr = JOptionPane.showInputDialog("Horas por dia:");
@@ -252,13 +256,26 @@ class VentanaMiProyecto extends JFrame {
             }
         });
 
-        btnSalida.addActionListener(new ActionListener() {
+        btnConfig.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String placa = JOptionPane.showInputDialog("Placa a liberar:");
-                if (placa != null && !parqueo.registraSalidaVehiculo(placa.trim())) {
-                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Placa no encontrada.");
+                String clave = JOptionPane.showInputDialog("Contrasena:");
+                if (clave == null || !parqueo.validarContrasena(clave)) {
+                    JOptionPane.showMessageDialog(VentanaMiProyecto.this, "Contrasena incorrecta.");
+                    return;
                 }
+                String ubi = JOptionPane.showInputDialog("Ubicacion:");
+                String pisosStr = JOptionPane.showInputDialog("Cantidad de pisos:");
+                String espStr = JOptionPane.showInputDialog("Espacios por piso:");
+                if (ubi == null || pisosStr == null || espStr == null) {
+                    return;
+                }
+                int pisos = leerEntero(pisosStr);
+                int esp = leerEntero(espStr);
+                if (ubi.trim().equals("") || pisos <= 0 || esp <= 0) {
+                    return;
+                }
+                parqueo.configurarEspacios(ubi.trim(), pisos, esp);
                 mostrarResumen();
             }
         });
@@ -460,6 +477,17 @@ class VentanaMiProyecto extends JFrame {
             }
         }
 
+        int cubOcupados = 0;
+        String[][] matCub = salReunion.getReservasCubiculos();
+        for (int i = 0; i < salReunion.getCantidadCubiculos(); i++) {
+            for (int j = 0; j < 9; j++) {
+                if (!matCub[i][j].equals("")) {
+                    cubOcupados++;
+                }
+            }
+        }
+        texto += "\n=== CUBICULOS ===\n - Turnos ocupados: " + cubOcupados + "\n";
+
         texto += "\n=== CANCHAS ===\n";
         String[] canchas = recreacion.getNombresCanchas();
         int[] ins = recreacion.getInscritosCanchas();
@@ -468,6 +496,19 @@ class VentanaMiProyecto extends JFrame {
             texto += " - " + canchas[i] + ": " + ins[i] + "/" + cap[i] + "\n";
         }
 
+        int mesasOcupadas = 0;
+        String[][] matMesas = recreacion.getReservasMesas();
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 16; j++) {
+                if (!matMesas[i][j].equals("")) {
+                    mesasOcupadas++;
+                }
+            }
+        }
+        texto += "\n=== MESAS PING-PONG ===\n - Turnos ocupados: " + mesasOcupadas + "\n";
+
         areaPantalla.setText(texto);
     }
 }
+
+

@@ -14,6 +14,12 @@ public class Piso {
     private int capacidaMaxima;
     private int espaciosOcupados;
     private Veiculo[] espacios;
+    private String nombreNivel;
+    private int filas;
+    private int columnas;
+    private String[][] mapa;
+    private String[][] baseMapa;
+
     
     //Piso
 
@@ -28,6 +34,25 @@ public class Piso {
         this.capacidaMaxima = capacidaMaxima;
         this.espaciosOcupados = espaciosOcupados;
         this.espacios =  new Veiculo[capacidaMaxima];
+    }
+    //constructor por nivel
+    public Piso(int numeroPiso, String nombreNivel, int filas, int columnas) {
+        this.numeroPiso = numeroPiso;
+        this.nombreNivel = nombreNivel;
+        this.filas = filas;
+        this.columnas = columnas;
+        this.capacidaMaxima = filas * columnas;
+        this.espaciosOcupados = 0;
+        this.espacios = new Veiculo[this.capacidaMaxima];
+        this.mapa = new String[filas][columnas];
+        this.baseMapa = new String[filas][columnas];
+
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                this.mapa[i][j] = "O";
+                this.baseMapa[i][j] = "O";
+            }
+        }
     }
 
     public Piso(int numeroPiso, int capacidaMaxima) {
@@ -115,4 +140,65 @@ public class Piso {
         }
        return contador; 
     }
+        //marcar D o E
+    public void marcarEspecial(int fila, int col, String tipo) {
+        if (fila >= 0 && fila < filas && col >= 0 && col < columnas) {
+            this.mapa[fila][col] = tipo;
+            this.baseMapa[fila][col] = tipo;
+        }
+    }
+
+    //ocupar celda
+    public boolean ocuparCelda(int fila, int col, Veiculo v, boolean esDirector, boolean esDiscap) {
+        if (fila < 0 || fila >= filas || col < 0 || col >= columnas) {
+            return false;
+        }
+        String actual = this.mapa[fila][col];
+        if (actual.equals("P")) {
+            return false;
+        }
+        if (actual.equals("D") && !esDirector) {
+            return false;
+        }
+        if (actual.equals("E") && !esDiscap) {
+            return false;
+        }
+        this.mapa[fila][col] = "P";
+        this.espacios[(fila * columnas) + col] = v;
+        this.espaciosOcupados++;
+        return true;
+    }
+
+    //liberar celda
+    public boolean liberarCelda(int fila, int col) {
+        if (fila < 0 || fila >= filas || col < 0 || col >= columnas) {
+            return false;
+        }
+        if (this.mapa[fila][col].equals("P")) {
+            this.mapa[fila][col] = this.baseMapa[fila][col];
+            this.espacios[(fila * columnas) + col] = null;
+            this.espaciosOcupados--;
+            return true;
+        }
+        return false;
+    }
+
+    //texto matriz
+    public String obtenerMatrizTexto() {
+        if (this.mapa == null) {
+            return "";
+        }
+        String[] letras = {"A", "B", "C", "D", "E", "F"};
+        String txt = "Nivel " + this.nombreNivel + " (" + filas + "x" + columnas + ")\n";
+        txt += "  |1|2|3|4|5|\n";
+        for (int i = 0; i < filas; i++) {
+            txt += letras[i] + " |";
+            for (int j = 0; j < columnas; j++) {
+                txt += this.mapa[i][j] + "|";
+            }
+            txt += "\n";
+        }
+        return txt;
+    }
+
 }
