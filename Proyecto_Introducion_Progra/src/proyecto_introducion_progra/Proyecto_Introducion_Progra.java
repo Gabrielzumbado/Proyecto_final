@@ -6,8 +6,10 @@ package proyecto_introducion_progra;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -21,6 +23,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.Timer;
 
 public class Proyecto_Introducion_Progra {
 
@@ -31,6 +34,7 @@ public class Proyecto_Introducion_Progra {
 }
 
 class VentanaMiProyecto extends JFrame {
+
     //atributos
     private Parqueo parqueo;
     private Auditorio auditorio;
@@ -136,7 +140,11 @@ class VentanaMiProyecto extends JFrame {
         areaPantalla.setBackground(new Color(28, 33, 40));
         areaPantalla.setForeground(new Color(230, 235, 240));
         areaPantalla.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        add(new JScrollPane(areaPantalla), BorderLayout.CENTER);
+
+        JPanel centro = new JPanel(new BorderLayout());
+        centro.add(new FranjaCarril(), BorderLayout.NORTH);
+        centro.add(new JScrollPane(areaPantalla), BorderLayout.CENTER);
+        add(centro, BorderLayout.CENTER);
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("1. Parqueo", tabParqueo());
@@ -145,6 +153,7 @@ class VentanaMiProyecto extends JFrame {
         tabs.addTab("4. Recreacion", tabRecreacion());
         add(tabs, BorderLayout.SOUTH);
     }
+
     //tab parqueo
     private JPanel tabParqueo() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -282,6 +291,7 @@ class VentanaMiProyecto extends JFrame {
 
         return p;
     }
+
     //tab auditorio
     private JPanel tabAuditorio() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -511,4 +521,55 @@ class VentanaMiProyecto extends JFrame {
     }
 }
 
+class FranjaCarril extends JPanel {
 
+    //atributos
+    private int carX;
+    private int dir;
+    private Timer timer;
+
+    //constructor
+    public FranjaCarril() {
+        this.carX = 25;
+        this.dir = 4;
+        setPreferredSize(new Dimension(980, 44));
+        setBackground(new Color(24, 28, 34));
+
+        this.timer = new Timer(55, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                mover();
+            }
+        });
+        this.timer.start();
+    }
+
+    //mover carro
+    private void mover() {
+        int w = getWidth();
+        if (w <= 100) {
+            return;
+        }
+        carX += dir;
+        if (carX <= 20 || carX + 52 >= w - 20) {
+            dir = -dir;
+        }
+        repaint();
+    }
+
+    //dibujar carril
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        int w = getWidth();
+
+        g.setColor(new Color(245, 184, 46));
+        for (int x = 24; x < w - 30; x += 28) {
+            g.fillRect(x, 21, 14, 3);
+        }
+
+        g.fillRoundRect(carX, 11, 48, 22, 8, 8);
+        g.setColor(Color.BLACK);
+        g.fillRect(carX + 10, 14, 24, 16);
+    }
+}
